@@ -20,13 +20,13 @@ type PostItem struct {
 type Fetcher func(ctx context.Context) ([]PostItem, error)
 
 // StartLoop ticks on an interval and runs all registered fetchers
-func StartLoop(ctx context.Context, interval time.Duration, upload func(ctx context.Context, item PostItem) error) {
+func StartLoop(ctx context.Context, interval time.Duration, fetchers []Fetcher, upload func(ctx context.Context, item PostItem) error) {
 	fmt.Println("Starting scraper...")
 
 	ticker := time.NewTicker(15 * time.Minute)
 	defer ticker.Stop()
 
-	fetchers := []Fetcher{
+	fetchers = []Fetcher{
 		FetchDanbooru,
 		FetchGelbooru,
 		FetchPixiv,

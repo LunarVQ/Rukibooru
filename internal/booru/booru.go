@@ -36,7 +36,7 @@ type postMetadata struct {
 	ContentURL string   `json:"contentURL,omitempty"`
 }
 
-func newClientFromEnv() (*Client, error) {
+func NewClientFromEnv() (*Client, error) {
 	baseURL := os.Getenv("BOORU_BASE_URL")
 	if baseURL == "" {
 		baseURL = "http://localhost:8080"
