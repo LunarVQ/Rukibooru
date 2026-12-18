@@ -1,12 +1,4 @@
-# local database and media storage dir
-data/
-../data/
-
-# external source code dir
-szurubooru/
-
-# local environment files
-*.env
 .env
-.idea/
+*.env
 .DS_Store
+data/

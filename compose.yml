@@ -1,0 +1,37 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deployments/Dockerfile
+    container_name: ${COMPOSE_CONTAINER_NAME:-rukibooru}
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-8080}:${PORT:-8080}"
+    volumes:
+      # Original media and optional pre-generated thumbnails (read-only; works with local dirs or SMB/NFS shares like /Volumes/pdrive).
+      - ${HOST_THUMBS_DIR:-./data/thumbs}:/media/thumbs:ro
+      - ${HOST_MEDIA_DIR:-./data/tagged}:/media/tagged:ro
+      # Fast local SSD cache for on-demand thumbnails so network drives aren't hit repeatedly.
+      - thumb_cache:/var/cache/rukibooru/thumbs
+
+  # Optional Cloudflare Tunnel ingress:
+  # Enable by setting CLOUDFLARE_TUNNEL_TOKEN in .env and either setting COMPOSE_PROFILES=tunnel
+  # or running `docker compose --profile tunnel up -d`.
+  # In Cloudflare Zero Trust -> Networks -> Tunnels -> Public Hostname, point your domain to:
+  #   Service Type: HTTP   URL: web:8080
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: ${COMPOSE_CONTAINER_NAME:-rukibooru}-tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN is required when tunnel profile is enabled}
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  thumb_cache:

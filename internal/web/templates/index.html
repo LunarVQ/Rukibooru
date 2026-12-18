@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
+  <title>{{.Site.Name}}{{if .Site.Tagline}} — {{.Site.Tagline}}{{end}}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{.Site.AssetVersion}}">
+  <link rel="stylesheet" href="/static/app.css?v={{.Site.AssetVersion}}">
+  <link rel="stylesheet" href="/static/theme.css?v={{.Site.AssetVersion}}">
+  <script src="/static/htmx.min.js?v={{.Site.AssetVersion}}" defer></script>
+  <script src="/static/app.js?v={{.Site.AssetVersion}}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a href="/" class="brand-name">{{.Site.Name}}</a>
+        {{if .Site.Badge}}
+          <span class="brand-badge">{{.Site.Badge}}</span>
+        {{end}}
+      </div>
+      <form class="search-form" action="/" method="GET"
+            hx-get="/partials/posts"
+            hx-target="#gallery-container"
+            hx-push-url="false">
+        <input
+          id="tag-search-input"
+          class="search-input"
+          type="search"
+          name="tags"
+          value="{{.Query}}"
+          placeholder="Search tags (e.g. sword kimono rating:general)..."
+          hx-get="/partials/posts"
+          hx-trigger="input changed delay:280ms, search"
+          hx-target="#gallery-container"
+          hx-push-url="false"
+          autocomplete="off"
+        />
+        <button type="submit" class="search-submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <aside class="sidebar">
+      <h2 class="sidebar-heading">Popular Tags</h2>
+      <ul class="tag-list">
+        {{range .TopTags}}
+        <li>
+          <button
+            type="button"
+            class="tag-btn{{if eq $.Query .Name}} is-active{{end}}"
+            data-tag-query="{{.Name}}"
+            hx-get="/partials/posts?tags={{urlquery .Name}}"
+            hx-target="#gallery-container"
+            hx-swap="innerHTML show:window:top"
+          >
+            <span class="tag-name">{{.Name}}</span>
+            <span class="tag-count">{{.Count}}</span>
+          </button>
+        </li>
+        {{end}}
+      </ul>
+    </aside>
+
+    <section id="gallery-container">
+      {{template "grid.html" .}}
+    </section>
+  </main>
+</body>
+</html>

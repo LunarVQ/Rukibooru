@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post #{{.Post.ID}} — {{.Site.Name}}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{.Site.AssetVersion}}">
+  <link rel="stylesheet" href="/static/app.css?v={{.Site.AssetVersion}}">
+  <link rel="stylesheet" href="/static/theme.css?v={{.Site.AssetVersion}}">
+  <script src="/static/app.js?v={{.Site.AssetVersion}}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a href="/" class="brand-name">{{.Site.Name}}</a>
+        {{if .Site.Badge}}
+          <span class="brand-badge">{{.Site.Badge}}</span>
+        {{end}}
+      </div>
+      <form class="search-form" action="/" method="GET">
+        <input
+          class="search-input"
+          type="search"
+          name="tags"
+          placeholder="Search tags (e.g. sword kimono rating:general)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="search-submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="post-layout">
+    <aside class="post-meta-panel">
+      <a href="/" class="back-link">← Back to Gallery</a>
+
+      <div class="panel-card">
+        <h2 class="panel-title">Actions</h2>
+        <div class="action-stack">
+          {{if not .IsVideo}}
+            <button type="button" class="btn-primary" data-zoom-toggle="1">Toggle Fit / 1:1 Size</button>
+          {{end}}
+          <a href="{{.Post.MediaURL}}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open Original File</a>
+          <a href="{{.Post.MediaURL}}" download class="btn-secondary">Download Original</a>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">Information</h2>
+        <dl class="meta-list">
+          <dt>ID</dt>
+          <dd>#{{.Post.ID}}</dd>
+          <dt>Source</dt>
+          <dd>{{.Post.SourceSite}}</dd>
+          <dt>Rating</dt>
+          <dd><span class="rating-pill rating-{{.Post.Rating}}">{{.Post.Rating}}</span></dd>
+          {{if and .Meta.Width .Meta.Height}}
+            <dt>Dimensions</dt>
+            <dd>{{.Meta.Width}} × {{.Meta.Height}}</dd>
+          {{end}}
+          {{if .Meta.SizeBytes}}
+            <dt>Size</dt>
+            <dd>{{formatBytes .Meta.SizeBytes}}</dd>
+          {{end}}
+          {{if .Meta.Format}}
+            <dt>Format</dt>
+            <dd>{{.Meta.Format}}</dd>
+          {{end}}
+          <dt>Indexed</dt>
+          <dd>{{.Post.CreatedAt.UTC.Format "2006-01-02 15:04 UTC"}}</dd>
+          <dt>SHA-256</dt>
+          <dd class="sha-text">{{.Post.SHA256}}</dd>
+        </dl>
+      </div>
+
+      {{if .Post.Tags}}
+      <div class="panel-card">
+        <h2 class="panel-title">Tags ({{len .Post.Tags}})</h2>
+        <ul class="tag-list">
+          {{range .Post.Tags}}
+          <li>
+            <a href="/?tags={{urlquery .Name}}" class="tag-btn">
+              <span class="tag-name">{{.Name}}</span>
+              <span class="tag-count">{{.Count}}</span>
+            </a>
+          </li>
+          {{end}}
+        </ul>
+      </div>
+      {{end}}
+    </aside>
+
+    <section class="post-stage">
+      {{if .IsVideo}}
+        <video class="post-media" controls loop playsinline preload="metadata" src="{{.Post.MediaURL}}"></video>
+      {{else}}
+        <div id="zoom-status" class="post-stage-hint">Fit to screen (click image for 1:1 original size)</div>
+        <img
+          id="post-full-media"
+          class="post-media"
+          src="{{.Post.MediaURL}}"
+          alt="Post #{{.Post.ID}}"
+          data-zoom-toggle="1"
+        />
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>

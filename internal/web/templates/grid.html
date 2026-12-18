@@ -1,0 +1,71 @@
+{{if .Query}}
+  <div class="gallery-toolbar">
+    <div class="active-filter">
+      <span>Filter:</span>
+      <code>{{.Query}}</code>
+      <button
+        type="button"
+        class="clear-filter-btn"
+        title="Clear search"
+        data-tag-query=""
+        hx-get="/partials/posts"
+        hx-target="#gallery-container"
+      >✕</button>
+    </div>
+    <span>Page {{.Page}}</span>
+  </div>
+{{end}}
+
+{{if not .Posts}}
+  <div class="empty-state">
+    No approved posts match those tags yet.
+  </div>
+{{else}}
+  <div class="post-grid">
+    {{range .Posts}}
+    <a href="/posts/{{.ID}}" class="post-card">
+      <div class="post-thumb-wrap">
+        <img
+          class="post-thumb"
+          src="{{.ThumbURL}}"
+          alt="Post #{{.ID}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="post-card-footer">
+        <span class="post-source">{{.SourceSite}}</span>
+        <span class="rating-pill rating-{{.Rating}}">{{.Rating}}</span>
+      </div>
+    </a>
+    {{end}}
+  </div>
+
+  <nav class="pagination" aria-label="Gallery pagination">
+    {{if gt .Page 1}}
+      <button
+        type="button"
+        class="page-btn"
+        hx-get="/partials/posts?tags={{urlquery .Query}}&amp;page={{.PrevPage}}"
+        hx-target="#gallery-container"
+        hx-swap="innerHTML show:window:top"
+      >← Previous</button>
+    {{else}}
+      <span></span>
+    {{end}}
+
+    <span class="page-indicator">Page {{.Page}}</span>
+
+    {{if .HasNext}}
+      <button
+        type="button"
+        class="page-btn"
+        hx-get="/partials/posts?tags={{urlquery .Query}}&amp;page={{.NextPage}}"
+        hx-target="#gallery-container"
+        hx-swap="innerHTML show:window:top"
+      >Next →</button>
+    {{else}}
+      <span></span>
+    {{end}}
+  </nav>
+{{end}}
